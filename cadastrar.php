@@ -237,16 +237,36 @@ session_start();
                     <div class="separar-cadastro">
 
                         <div class="campo">
-                            <label for="">Crie sua Senha</label>
+                            <label for="senha">Crie sua Senha</label>
+
                             <div class="input-box">
-                                <input placeholder="Digite sua Senha"type="password" name="senha" >
-                            </div> 
+                                <input
+                                    placeholder="Digite sua Senha"
+                                    type="password"
+                                    name="senha"
+                                    id="senha"
+                                >
+                            </div>
+
+                            <span class="erro-campo">
+                                <?php if (!empty($_SESSION['erro_senha'])): ?>
+                                    <?= htmlspecialchars($_SESSION['erro_senha']) ?>
+                                    <?php unset($_SESSION['erro_senha']); ?>
+                                <?php endif; ?>
+                            </span>
                         </div>
 
                         <div class="campo">
-                            <label for="">Confirme sua Senha</label>
+                            <label for="confirma-senha">Confirme sua Senha</label>
+
                             <div class="input-box">
-                                <input placeholder="Confirme sua Senha" type="password" name="confirma-senha" required>
+                                <input
+                                    placeholder="Confirme sua Senha"
+                                    type="password"
+                                    name="confirma-senha"
+                                    id="confirma-senha"
+                                    required
+                                >
                             </div>
                         </div>
 

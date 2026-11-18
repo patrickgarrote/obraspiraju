@@ -273,6 +273,92 @@ function enviarCodigoVerificacao($emailDestino, $nome, $codigo)
 }
 
 // =====================================================
+// ENVIAR E-MAIL DE RECUPERAÇÃO DE SENHA
+// =====================================================
+
+function enviarEmailRecuperacao($emailDestino, $nome, $link)
+{
+    global $emailRemetente, $senhaApp, $nomeRemetente;
+
+    $mail = new PHPMailer(true);
+
+    try {
+        $mail->isSMTP();
+        $mail->Host = 'smtp.gmail.com';
+        $mail->SMTPAuth = true;
+        $mail->Username = $emailRemetente;
+        $mail->Password = $senhaApp;
+        $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
+        $mail->Port = 587;
+
+        $mail->CharSet = 'UTF-8';
+        $mail->Encoding = 'base64';
+
+        $mail->setFrom($emailRemetente, $nomeRemetente);
+        $mail->addAddress($emailDestino, $nome);
+
+        $nomeSeguro = htmlspecialchars($nome, ENT_QUOTES, 'UTF-8');
+        $linkSeguro = htmlspecialchars($link, ENT_QUOTES, 'UTF-8');
+
+        $mail->isHTML(true);
+        $mail->Subject = 'Recuperação de senha - Prefeitura de Piraju';
+
+        $mail->Body = '
+            <div style="max-width:600px;margin:30px auto;padding:30px;
+                        font-family:Arial,sans-serif;background:#ffffff;
+                        border:1px solid #ddd;border-radius:12px;">
+                <h2 style="color:#1f3b79;">Recuperação de senha</h2>
+
+                <p>Olá, <strong>' . $nomeSeguro . '</strong>!</p>
+
+                <p>Recebemos uma solicitação para redefinir a senha
+                da sua conta no Sistema de Chamados de Obras.</p>
+
+                <p>Para cadastrar uma nova senha, clique no botão abaixo:</p>
+
+                <p style="text-align:center;margin:30px 0;">
+                    <a href="' . $linkSeguro . '"
+                       style="background:#1f3b79;color:white;
+                              padding:14px 25px;text-decoration:none;
+                              border-radius:8px;display:inline-block;">
+                        Redefinir minha senha
+                    </a>
+                </p>
+
+                <p>Este link é válido por <strong>30 minutos</strong>
+                e poderá ser utilizado apenas uma vez.</p>
+
+                <p>Se você não solicitou a recuperação, ignore este e-mail.</p>
+
+                <hr>
+                <p style="font-size:13px;color:#777;">
+                    Prefeitura de Piraju - SP
+                </p>
+            </div>
+        ';
+
+        $mail->AltBody =
+            "Olá, $nome!\n\n" .
+            "Acesse o link para redefinir sua senha:\n$link\n\n" .
+            "Este link é válido por 30 minutos.";
+
+        $mail->send();
+
+        return true;
+
+    } catch (Exception $e) {
+        error_log(
+            date('Y-m-d H:i:s') . ' | Recuperação de senha: ' .
+            $mail->ErrorInfo . PHP_EOL,
+            3,
+            __DIR__ . '/erro_email.log'
+        );
+
+        return false;
+    }
+}
+
+// =====================================================
 // REENVIAR CÓDIGO DE VERIFICAÇÃO
 // =====================================================
 
@@ -592,6 +678,27 @@ if (isset($_POST['cadastrar'])) {
 
     $confirmasenha = $_POST['confirma-senha'];
 
+    if (!preg_match('/[A-Z]/', $senha)) {
+
+    $_SESSION['erro_senha'] = "A senha deve conter pelo menos uma letra maiúscula e um caracter especial.";
+
+    $_SESSION['dados_cadastro'] = $_POST;
+
+    header("Location: cadastrar.php");
+    exit;
+
+    }
+
+    if (!preg_match('/[^a-zA-Z0-9\s]/', $senha)) {
+
+        $_SESSION['erro_senha'] = "A senha deve conter pelo menos um caractere especial.";
+
+        $_SESSION['dados_cadastro'] = $_POST;
+
+        header("Location: cadastrar.php");
+        exit;
+
+    }
     // =============================================
     // VALIDAR SENHAS
     // =============================================
@@ -1064,6 +1171,7 @@ if (isset($_POST['entrar'])) {
     $senha = $_POST['senha'];
 
 
+
     // =================================================
     // 1. PROCURAR ADMINISTRADOR PELO CPF
     // =================================================
@@ -1190,14 +1298,14 @@ if (isset($_POST['entrar'])) {
     }
 
 
-    // =================================================
-    // 3. ADMIN E USUÁRIO POSSUEM A MESMA SENHA
-    // =================================================
+        // =================================================
+        // 3. ADMIN E USUÁRIO POSSUEM O MESMO CPF
+        // =================================================
 
-    if (
-        $adminSenhaCorreta &&
-        $usuarioSenhaCorreta
-    ) {
+        if (
+            $admin !== null &&
+            $usuario !== null
+        ) {
 
         $_SESSION['perfil_admin'] = [
 
@@ -1907,7 +2015,320 @@ if (isset($_POST['enviar_sugestao'])) {
     }
 }
 
+// =====================================================
+// SOLICITAR RECUPERAÇÃO DE SENHA
+// SOMENTE USUÁRIOS
+// =====================================================
 
+if (isset($_POST['solicitar_recuperacao'])) {
+
+    $cpf = preg_replace('/\D/', '', $_POST['cpf'] ?? '');
+
+    // Mensagem genérica para não revelar se o CPF está cadastrado.
+    $mensagem = 'Se os dados corresponderem a uma conta válida, '
+              . 'você receberá um e-mail com as instruções.';
+
+    if (strlen($cpf) === 11) {
+
+        $sql = "
+            SELECT usuid, usunome, usemail
+            FROM usuarios
+            WHERE usucpf = ?
+            AND usemailverificado = 1
+            LIMIT 1
+        ";
+
+        $stmt = mysqli_prepare($con, $sql);
+
+        if ($stmt) {
+
+            mysqli_stmt_bind_param($stmt, "s", $cpf);
+            mysqli_stmt_execute($stmt);
+
+            $resultado = mysqli_stmt_get_result($stmt);
+            $usuario = mysqli_fetch_assoc($resultado);
+
+            mysqli_stmt_close($stmt);
+
+            if ($usuario) {
+
+                $usuid = (int) $usuario['usuid'];
+
+                // Invalidar solicitações anteriores.
+                $stmtExcluir = mysqli_prepare(
+                    $con,
+                    "DELETE FROM recuperacao_senha WHERE usuid = ?"
+                );
+
+                if ($stmtExcluir) {
+                    mysqli_stmt_bind_param($stmtExcluir, "i", $usuid);
+                    mysqli_stmt_execute($stmtExcluir);
+                    mysqli_stmt_close($stmtExcluir);
+                }
+
+                // Gerar token seguro.
+                $token = bin2hex(random_bytes(32));
+                $tokenHash = hash('sha256', $token);
+                $expiracao = date('Y-m-d H:i:s', time() + 1800);
+
+                $sqlToken = "
+                    INSERT INTO recuperacao_senha
+                    (usuid, token_hash, expira_em)
+                    VALUES (?, ?, ?)
+                ";
+
+                $stmtToken = mysqli_prepare($con, $sqlToken);
+
+                if ($stmtToken) {
+
+                    mysqli_stmt_bind_param(
+                        $stmtToken,
+                        "iss",
+                        $usuid,
+                        $tokenHash,
+                        $expiracao
+                    );
+
+                    $inseriu = mysqli_stmt_execute($stmtToken);
+                    mysqli_stmt_close($stmtToken);
+
+                    if ($inseriu) {
+
+                        // Endereço local do projeto.
+                        $link = "http://localhost/obraspiraju/"
+                              . "redefinir_senha.php?token=" . $token;
+
+                        $enviado = enviarEmailRecuperacao(
+                            $usuario['usemail'],
+                            $usuario['usunome'],
+                            $link
+                        );
+
+                        // Se o envio falhar, invalidar o token.
+                        if (!$enviado) {
+
+                            $stmtExcluir = mysqli_prepare(
+                                $con,
+                                "DELETE FROM recuperacao_senha
+                                 WHERE token_hash = ?"
+                            );
+
+                            if ($stmtExcluir) {
+                                mysqli_stmt_bind_param(
+                                    $stmtExcluir,
+                                    "s",
+                                    $tokenHash
+                                );
+
+                                mysqli_stmt_execute($stmtExcluir);
+                                mysqli_stmt_close($stmtExcluir);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    header("Location: esqueci_senha.php?enviado=1");
+    exit;
+}
+
+
+// =====================================================
+// REDEFINIR SENHA
+// SOMENTE USUÁRIOS
+// =====================================================
+
+if (isset($_POST['redefinir_senha'])) {
+
+    $token = $_POST['token'] ?? '';
+    $senha = $_POST['senha'] ?? '';
+
+    $confirmarSenha = $_POST['confirmar_senha'] ?? '';
+
+    // Validar formato do token.
+    if (!preg_match('/^[a-f0-9]{64}$/', $token)) {
+        header("Location: login.php?erro=token");
+        exit;
+    }
+
+    if (strlen($senha) < 8) {
+        header("Location: redefinir_senha.php?token="
+            . urlencode($token) . "&erro=senha");
+        exit;
+    }
+
+    if (!preg_match('/[A-Z]/', $senha)) {
+
+    header("Location: redefinir_senha.php?token="
+        . urlencode($token) . "&erro=maiuscula");
+    exit;
+
+    }
+
+    if (!preg_match('/[^a-zA-Z0-9\s]/', $senha)) {
+
+        header("Location: redefinir_senha.php?token="
+            . urlencode($token) . "&erro=especial");
+        exit;
+
+    }
+
+    if ($senha !== $confirmarSenha) {
+        header("Location: redefinir_senha.php?token="
+            . urlencode($token) . "&erro=confirmacao");
+        exit;
+    }
+
+    $tokenHash = hash('sha256', $token);
+
+    mysqli_begin_transaction($con);
+
+    try {
+
+        // Bloquear o token durante a operação.
+        $sql = "
+            SELECT id, usuid
+            FROM recuperacao_senha
+            WHERE token_hash = ?
+            AND usado = 0
+            AND expira_em > NOW()
+            LIMIT 1
+            FOR UPDATE
+        ";
+
+        $stmt = mysqli_prepare($con, $sql);
+
+        if (!$stmt) {
+            throw new Exception('Erro ao consultar token.');
+        }
+
+        mysqli_stmt_bind_param($stmt, "s", $tokenHash);
+        mysqli_stmt_execute($stmt);
+
+        $resultado = mysqli_stmt_get_result($stmt);
+        $recuperacao = mysqli_fetch_assoc($resultado);
+
+        mysqli_stmt_close($stmt);
+
+        if (!$recuperacao) {
+            throw new Exception('Token inválido ou expirado.');
+        }
+
+        $usuid = (int) $recuperacao['usuid'];
+        $idRecuperacao = (int) $recuperacao['id'];
+
+        // Gerar hash da nova senha.
+        $senhaHash = password_hash($senha, PASSWORD_DEFAULT);
+
+        // Atualizar somente a senha do usuário.
+        $stmtSenha = mysqli_prepare(
+            $con,
+            "UPDATE usuarios SET ususenha = ? WHERE usuid = ?"
+        );
+
+        if (!$stmtSenha) {
+            throw new Exception('Erro ao preparar atualização.');
+        }
+
+        mysqli_stmt_bind_param(
+            $stmtSenha,
+            "si",
+            $senhaHash,
+            $usuid
+        );
+
+        if (!mysqli_stmt_execute($stmtSenha)) {
+            throw new Exception('Não foi possível atualizar a senha.');
+        }
+
+        mysqli_stmt_close($stmtSenha);
+
+        // Marcar token como utilizado.
+        $stmtToken = mysqli_prepare(
+            $con,
+            "UPDATE recuperacao_senha
+             SET usado = 1
+             WHERE id = ?"
+        );
+
+        if (!$stmtToken) {
+            throw new Exception('Erro ao invalidar token.');
+        }
+
+        mysqli_stmt_bind_param($stmtToken, "i", $idRecuperacao);
+
+        if (!mysqli_stmt_execute($stmtToken)) {
+            throw new Exception('Não foi possível invalidar o token.');
+        }
+
+        mysqli_stmt_close($stmtToken);
+
+        mysqli_commit($con);
+
+        header("Location: redefinir_senha.php?alterada=1");
+        exit;
+
+    } catch (Exception $e) {
+
+        mysqli_rollback($con);
+
+        error_log(
+            date('Y-m-d H:i:s') . ' | ' .
+            $e->getMessage() . PHP_EOL,
+            3,
+            __DIR__ . '/erro_email.log'
+        );
+
+        header("Location: login.php?erro=token");
+        exit;
+    }
+}
+
+
+// =====================================================
+// VALIDAR TOKEN AO ABRIR A PÁGINA DE REDEFINIÇÃO
+// =====================================================
+
+$recuperacaoValida = false;
+
+if (
+    basename($_SERVER['PHP_SELF']) === 'redefinir_senha.php'
+    && isset($_GET['token'])
+) {
+
+    $token = $_GET['token'];
+
+    if (preg_match('/^[a-f0-9]{64}$/', $token)) {
+
+        $tokenHash = hash('sha256', $token);
+
+        $sql = "
+            SELECT id
+            FROM recuperacao_senha
+            WHERE token_hash = ?
+            AND usado = 0
+            AND expira_em > NOW()
+            LIMIT 1
+        ";
+
+        $stmt = mysqli_prepare($con, $sql);
+
+        if ($stmt) {
+
+            mysqli_stmt_bind_param($stmt, "s", $tokenHash);
+            mysqli_stmt_execute($stmt);
+
+            $resultado = mysqli_stmt_get_result($stmt);
+
+            $recuperacaoValida =
+                mysqli_num_rows($resultado) > 0;
+
+            mysqli_stmt_close($stmt);
+        }
+    }
+}
 // =====================================================
 // FECHAR CONEXÃO
 // =====================================================

@@ -88,25 +88,37 @@ if (isset($_POST['perfil'])) {
             display: flex;
             align-items: center;
             justify-content: center;
-            background: linear-gradient(rgba(0, 76, 175, 0.9), rgba(1, 61, 139, 0.94));
+            background: linear-gradient(rgba(1, 57, 130, 0.9), rgba(0, 35, 82, 0.94));
             margin: 0px;
             padding: 0px;
         }
 
+
         body::before {
+
             content: "";
+
             position: fixed;
+
             inset: 0;
 
-            background-image: url('fotos/fundooooo.jpg'), linear-gradient(rgba(0, 76, 175, 0.9), rgba(1, 61, 139, 0.94));
+            background-image: url('fotos/fundooooo.jpg'), linear-gradient(rgba(1, 57, 130, 0.9), rgba(0, 35, 82, 0.94));
+
             background-repeat: repeat, no-repeat;
+
             background-position: center;
+
             background-size: cover;
+
             background-repeat: no-repeat;
 
             opacity: 0.1;
+
             z-index: -1;
+
         }
+
+        
                 .container {
             width: 90%;
             max-width: 700px;

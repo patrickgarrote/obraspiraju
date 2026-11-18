@@ -61,7 +61,7 @@
                 </div>
             <?php endif; ?>
 
-            <a href="">
+            <a href="esqueci_senha.php">
                 <h5>Esqueci minha senha</h5>
             </a>
 
