@@ -1,0 +1,65 @@
+PS C:\laragon\www\consultaCPF> npm install
+>> 
+npm WARN EBADENGINE Unsupported engine {
+npm WARN EBADENGINE   package: 'playwright@1.62.1',
+npm WARN EBADENGINE   required: { node: '>=20' },
+npm WARN EBADENGINE   current: { node: 'v18.12.0', npm: '8.19.2' }
+npm WARN EBADENGINE }
+npm WARN EBADENGINE Unsupported engine {
+npm WARN EBADENGINE   package: 'playwright-core@1.62.1',
+npm WARN EBADENGINE   required: { node: '>=20' },
+npm WARN EBADENGINE   current: { node: 'v18.12.0', npm: '8.19.2' }
+npm WARN EBADENGINE }
+
+added 70 packages, and audited 71 packages in 8s
+
+15 packages are looking for funding
+  run `npm fund` for details
+
+3 moderate severity vulnerabilities
+To address all issues, run:
+  npm audit fix
+
+Run `npm audit` for details.
+npm notice New major version of npm available! 8.19.2 -> 12.0.2
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.0.2
+npm notice Run npm install -g npm@12.0.2 to update!
+npm notice 
+PS C:\laragon\www\consultaCPF> npx playwright install chromium
+>> 
+You are running Node.js 18.12.0.
+Playwright requires Node.js 20 or higher. 
+Please update your version of Node.js.
+PS C:\laragon\www\consultaCPF> npm install                    
+>> 
+npm WARN EBADENGINE Unsupported engine {
+npm WARN EBADENGINE   package: 'playwright@1.62.1',
+npm WARN EBADENGINE   required: { node: '>=20' },
+npm WARN EBADENGINE   current: { node: 'v18.12.0', npm: '8.19.2' }
+npm WARN EBADENGINE }
+npm WARN EBADENGINE Unsupported engine {
+npm WARN EBADENGINE   package: 'playwright-core@1.62.1',
+npm WARN EBADENGINE   required: { node: '>=20' },
+npm WARN EBADENGINE   current: { node: 'v18.12.0', npm: '8.19.2' }
+npm WARN EBADENGINE }
+
+up to date, audited 71 packages in 661ms
+15 packages are looking for funding
+  run `npm fund` for details
+
+
+  npm audit fix
+Run `npm audit` for details.
+>> 
+You are running Node.js 18.12.0.
+Playwright requires Node.js 20 or higher. 
+Please update your version of Node.js.
+PS C:\laragon\www\consultaCPF> npm -v
+8.19.2
+PS C:\laragon\www\consultaCPF> node -v
+v18.12.0
+PS C:\laragon\www\consultaCPF> node -v
+v18.12.0
+PS C:\laragon\www\consultaCPF> node -v
+v18.12.0
+PS C:\laragon\www\consultaCPF> 

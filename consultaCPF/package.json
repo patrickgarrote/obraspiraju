@@ -1,0 +1,15 @@
+{
+  "name": "consulta-cpf",
+  "version": "1.0.0",
+  "description": "Consulta de situação cadastral de CPF",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "dotenv": "^17.4.2",
+    "express": "^4.21.2",
+    "mysql2": "^3.24.3",
+    "playwright": "^1.52.0"
+  }
+}
