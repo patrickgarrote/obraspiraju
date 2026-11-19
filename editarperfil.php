@@ -95,6 +95,14 @@ elseif (isset($_SESSION['id'])) {
         die("Nome e e-mail são obrigatórios.");
     }
 
+    if (mb_strlen($nome, 'UTF-8') > 60) {
+    die("O nome deve ter no máximo 60 caracteres.");
+    }
+
+    if (mb_strlen($nome, 'UTF-8') > 60) {
+    die("O nome deve ter no máximo 60 caracteres.");
+    }
+
     // Verifica se o e-mail é válido
     if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
         die("E-mail inválido.");

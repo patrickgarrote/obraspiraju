@@ -18,7 +18,7 @@ session_start();
     <div class="pagina">
         <section class="lado-esquerdo">
             <div class="cadastropiraju">
-                <img src="fotos/logotipo.png" alt="">
+                <a href="login.php"><img src="fotos/logotipo.png" alt=""></a>
 
                 <div class="rodape-esquerdo">
                     <i class="bi bi-shield"></i>
@@ -183,7 +183,7 @@ session_start();
                         </div>
 
                         <div class="campo">
-                            <label>Sua Rua</label>
+                            <label>Rua</label>
                             <div class="input-box">
                                 <input
                                     placeholder="Digite sua Rua"

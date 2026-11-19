@@ -1,11 +1,11 @@
 -- phpMyAdmin SQL Dump
--- version 6.0.0-dev+20260410.f708e074c9
+-- version 5.2.0
 -- https://www.phpmyadmin.net/
 --
 -- Host: localhost:3306
--- Generation Time: Nov 06, 2026 at 08:16 PM
--- Server version: 8.4.3
--- PHP Version: 8.3.33
+-- Generation Time: Nov 19, 2026 at 11:33 AM
+-- Server version: 8.0.30
+-- PHP Version: 8.1.10
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
@@ -91,6 +91,21 @@ CREATE TABLE `reclamacoes` (
 -- --------------------------------------------------------
 
 --
+-- Table structure for table `recuperacao_senha`
+--
+
+CREATE TABLE `recuperacao_senha` (
+  `id` int NOT NULL,
+  `usuid` int NOT NULL,
+  `token_hash` char(64) NOT NULL,
+  `expira_em` datetime NOT NULL,
+  `usado` tinyint(1) NOT NULL DEFAULT '0',
+  `criado_em` timestamp NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+-- --------------------------------------------------------
+
+--
 -- Table structure for table `sugestoes`
 --
 
@@ -138,7 +153,7 @@ CREATE TABLE `usuarios` (
 --
 
 INSERT INTO `usuarios` (`usuid`, `usunome`, `usudatanasc`, `usucep`, `usurua`, `usunumero`, `usubairro`, `usucidade`, `usutipo`, `ususenha`, `usemail`, `usudatacadastro`, `usutel`, `usucpf`, `usemailverificado`, `usemailcodigo`, `usemailcodigoexpira`) VALUES
-(27, 'Patrick Garrote', '2008-12-12', '18840-318', 'Rua José Ribeiro', '111', 'Conjunto Habitacional José Campos de Castro', 'Sarutaiá', 'Usuário', '$2y$10$Jo1lQb7gT/udYZYrWAy7QOU2CYNoIlX9QIuKW7nV6/RAhna2ROrdC', 'peutrick01@gmail.com', '2026-11-06', NULL, '49755522808', 1, NULL, NULL);
+(27, 'Patrick Garrote', '2008-12-12', '18840-318', 'Rua José Ribeiro', '111', 'Conjunto Habitacional José Campos de Castro', 'Sarutaiá', 'Usuário', '$2y$10$35WXALbpp5dFNCXvSC8Dtez3v3Dpwci0eF6o9TVtx8oBNhxrJwIYW', 'peutrick01@gmail.com', '2026-11-06', NULL, '49755522808', 1, NULL, NULL);
 
 --
 -- Indexes for dumped tables
@@ -165,6 +180,14 @@ ALTER TABLE `avaliacoes`
 ALTER TABLE `reclamacoes`
   ADD PRIMARY KEY (`recid`),
   ADD KEY `reclamacoes_usuario` (`usuid`);
+
+--
+-- Indexes for table `recuperacao_senha`
+--
+ALTER TABLE `recuperacao_senha`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `token_hash` (`token_hash`),
+  ADD KEY `usuid` (`usuid`);
 
 --
 -- Indexes for table `sugestoes`
@@ -200,6 +223,12 @@ ALTER TABLE `avaliacoes`
 --
 ALTER TABLE `reclamacoes`
   MODIFY `recid` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=45;
+
+--
+-- AUTO_INCREMENT for table `recuperacao_senha`
+--
+ALTER TABLE `recuperacao_senha`
+  MODIFY `id` int NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT for table `sugestoes`

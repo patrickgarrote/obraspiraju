@@ -166,7 +166,7 @@ mysqli_stmt_close($stmt);
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="style.css?v=45">
+    <link rel="stylesheet" href="style.css?v=48">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
     <title>Meu Perfil</title>
 </head>
@@ -187,7 +187,9 @@ mysqli_stmt_close($stmt);
         <div class="header-actions">
             <a href="meuperfil.php" class="btn-login">
                 <i class="bi bi-person"></i>
-                <span><?php echo htmlspecialchars($nomeUsuario); ?></span>
+                <span class="nome-navbar">
+                    <?php echo htmlspecialchars($nomeUsuario); ?>
+                </span>
             </a>
 
             <button type="button" class="btn-menu" onclick="document.querySelector('.menu-dropdown').classList.toggle('aberto')">
@@ -214,7 +216,9 @@ mysqli_stmt_close($stmt);
                 <img src="fotos/foto_do_usuario.webp">
 
                 <div class="txts-perfil"> 
-                    <h1> <?php echo htmlspecialchars($usuario['usunome']); ?> </h1> 
+                    <h1 class="nome-perfil">
+                        <?php echo htmlspecialchars($usuario['usunome']); ?>
+                    </h1> 
                     <h5 class="txts-perfil2"> Email: <?php echo htmlspecialchars($usuario['usemail']); ?> </h5> 
                     <h5 class="txts-perfil2"> RG: <?php echo htmlspecialchars($usuario['usucpf']); ?> </h5> 
                 </div>
@@ -318,6 +322,7 @@ mysqli_stmt_close($stmt);
                     name="nome"
                     value="<?php echo htmlspecialchars($usuario['usunome']); ?>"
                     placeholder="Nome"
+                    maxlength="60"
                     required
                 >
 
@@ -395,7 +400,7 @@ mysqli_stmt_close($stmt);
 
 </div>
 
-    <footer>
+    <footer class="footer-perfil">
         <div class="logo-footer">
             <h1>Piraju</h1>
             <label for="">Prefeitura Municipal</label>
