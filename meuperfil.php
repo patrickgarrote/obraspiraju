@@ -166,12 +166,12 @@ mysqli_stmt_close($stmt);
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="style.css?v=44">
+    <link rel="stylesheet" href="style.css?v=45">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
     <title>Meu Perfil</title>
 </head>
 
-<body>
+<body class="body-meuperfil">
     <header>
 
        <a href="inicio.php"><img class="logo-branca" src="fotos/logotipo.png"> <img class="logo-azul" src="fotos/logotipo azul.png" alt=""></a>
@@ -205,15 +205,6 @@ mysqli_stmt_close($stmt);
 
     </header>
 <div class="container-meu-perfil">
-    <div class="topo">
-
-        <h1>
-            <i class="bi bi-clock-history"></i>
-            MEU PERFIL
-        </h1>
-
-    </div>
-
     <div class="perfis">
 
         <div class="container-perfil">
